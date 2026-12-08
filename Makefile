@@ -1,5 +1,7 @@
 .PHONY: build run docker-build db-init clean
 
+component = catalogue
+
 build:
 	go mod tidy && go build -o catalogue .
 
@@ -7,8 +9,8 @@ run:
 	MYSQL_HOST=localhost MYSQL_USER=catalogue MYSQL_PASSWORD=RoboShop@1 MYSQL_DATABASE=catalogue go run .
 
 docker-build:
-	docker build -t 633788536644.dkr.ecr.us-east-1.amazonaws.com/catalogue .
-	docker push 633788536644.dkr.ecr.us-east-1.amazonaws.com/catalogue
+	docker build -t 633788536644.dkr.ecr.us-east-1.amazonaws.com/$(component) .
+	docker push 633788536644.dkr.ecr.us-east-1.amazonaws.com/$(component)
 
 db-init:
 	mysql -h $${MYSQL_HOST:-localhost} -u root -pRoboShop@1 < db/app-user.sql
@@ -21,5 +23,5 @@ clean:
 helm-install:
 	helm repo add roboshop s3://rdb90-helm/ --force-update
 	helm repo update
-	helm upgrade -i catalogue roboshop/roboshop -f helm/$(env).yaml
+	helm upgrade -i $(component) roboshop/roboshop -f helm/$(env).yaml
 
