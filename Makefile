@@ -17,3 +17,9 @@ db-init:
 
 clean:
 	rm -f catalogue
+
+helm-install:
+	helm repo add roboshop s3://rdb90-helm/ --force-update
+	helm repo update
+	helm upgrade -i catalogue roboshop/roboshop -f helm/$(env).yaml
+
